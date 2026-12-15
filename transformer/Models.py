@@ -1,18 +1,7 @@
 import torch
 import torch.nn as nn
 import numpy as np
-
-torch.__version__
-
-from google.colab import drive
-
-drive.mount('/content/drive')
-
-import sys
-
-path = '/content/drive/My Drive/Academics/대학원 준비/AI 공부/논문 코드'
-
-sys.path.insert(0, path)
+import transformer
 
 from transformer.Layers import EncoderLayer, DecoderLayer
 

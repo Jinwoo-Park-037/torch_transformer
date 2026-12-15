@@ -2,21 +2,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import sys
-import os
-from google.colab import drive
-drive.mount('/content/drive')
-
-# add init file to make it a module
-import os
-
-folder = '/content/drive/MyDrive/Academics/대학원 준비/AI 공부/논문 코드/transformer'
-
-open(os.path.join(folder, '__init__.py'), 'a').close()
-
-path = '/content/drive/My Drive/Academics/대학원 준비/AI 공부/논문 코드'
-
-sys.path.insert(0, path)
+import transformer
 
 from transformer.Modules import ScaledDotProductAttention
 

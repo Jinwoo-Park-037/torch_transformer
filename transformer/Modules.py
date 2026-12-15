@@ -1,8 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F      # library often used for softmax, relu, etc
-
-
+import transformer
 
 # Inheriting from the nn.Module class grants train/test mode, device selection, parameter attributes (weight and bias), etc
 class ScaledDotProductAttention(nn.Module):

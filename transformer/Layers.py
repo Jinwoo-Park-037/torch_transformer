@@ -2,20 +2,10 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import sys
-import os
-from google.colab import drive
-drive.mount('/content/drive')
-import sys
-
-path = '/content/drive/My Drive/Academics/대학원 준비/AI 공부/논문 코드'
-
-sys.path.insert(0, path)
 
 from transformer.Sublayers import MultiHeadAttention, PositionwiseFeedForward
 
 class EncoderLayer(nn.Module):
-
     def __init__(self, d_model, d_inner, n_head, d_k, d_v, dropout=0.1):
         # call parent function
         super(EncoderLayer, self).__init__()
