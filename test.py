@@ -1,6 +1,7 @@
-import transformer
-
 from transformer.Models import Transformer
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
 
 model = Transformer(
     100, 100, 0, 0,
@@ -10,4 +11,5 @@ model = Transformer(
     emb_src_trg_weight_sharing = True, scale_emb_or_prj = 'prj'
 )
 
-
+# Works!!
+print(model)
