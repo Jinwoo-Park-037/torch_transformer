@@ -1,11 +1,16 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers, processors
+from tokenizers import Tokenizer, decoders, models, pre_tokenizers, processors
+from tokenizers.models import BPE
+
+# BpeTrainer doesn't exist from tokenizers v1.0 onwards
+from tokenizers.trainers import BpeTrainer
+
 import os
 
-# Create iterator for BPE tokenizer
-def BPEIterator(dataset, batch_size):
+# Create iterator for tokenizer training
+def TrainIterator(dataset, batch_size):
     for i in range(0, len(dataset), batch_size):
         # batch_size number of sequences
         batch = dataset['train'][i : i + batch_size]
@@ -13,7 +18,8 @@ def BPEIterator(dataset, batch_size):
         yield batch["dialogue"] + batch["summary"]
 
 
-def train_tokenizer(path, ds):
+# tokenizers v1.0부터는 사용 불가
+def train_bpe_tokenizer(path, ds):
     '''
         path: folder url to save json tokenizer file
         ds: DatasetDict object with 'train', 'test', etc
@@ -22,7 +28,7 @@ def train_tokenizer(path, ds):
     special_tokens = ["<pad>", "<unk>", "<bos>", "<eos>"]
 
     # vocab_size = 최대 토큰, min_frequency = 최소 n번은 나와야 등록됨 (n 이하로 나오면 노이즈나 오타)
-    trainer = trainers.BpeTrainer(
+    trainer = BpeTrainer(
         vocab_size = 8000,
         min_frequency = 2,
         special_tokens = special_tokens
@@ -38,13 +44,12 @@ def train_tokenizer(path, ds):
     tokenizer.decoder = decoders.ByteLevel()
 
     # use generator function to output iterator for the .train_from_iterator function
-    tokenizer.train_from_iterator(BPEIterator(ds, 4), trainer=trainer)
+    tokenizer.train_from_iterator(TrainIterator(ds, 4), trainer=trainer)
 
     # save tokenizer
     tokenizer.save(os.path.join(path, "tokenizer.json"))
 
     return tokenizer
-
 
 
 
