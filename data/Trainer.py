@@ -45,6 +45,9 @@ def make_collate_fn(pad_id: int = 0, label_pad_id: int=-100):
 
     return collate_fn
 
+def encode_batch_ids(texts: list[str], tokenizer, max_length: int):
+    encodings = tokenizer.encode_batch(texts)
+    return [enc.ids[:max_length] for enc in encodings]
 
 
 def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, lr, device):
@@ -56,9 +59,8 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
     # TODO: 저장하고 불러오는 코드 만들기
     tokenized_ds = train_ds.map(
         lambda batch : {
-            # 토크나이저 출력값 중에 토큰 텐서 representation (input_ids)만 추출하기
-            'dialogue' : tokenizer(batch['dialogue'], truncation = True, max_length = 512)['input_ids'],
-            'summary' : tokenizer(batch['summary'], truncation = True, max_length = 512)['input_ids']
+            'dialogue' : encode_batch_ids(batch['dialogue'], tokenizer, max_length = 512),
+            'summary' : encode_batch_ids(batch['summary'], tokenizer, max_length = 512)
         },
         batched=True
     )
@@ -83,7 +85,7 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
         # 배치별로 훈련하기
         for batch in train_loader:
             # 각각 (batch_size, seq_len)이고, 라벨과 src의 시퀀스 길이는 다름
-            src_ids = batch['dialogue'].to(device)          # (B, S_in)
+            src_ids = batch['input_ids'].to(device)          # (B, S_in)
             src_pad_mask = batch["pad_mask"].to(device)     # (B, S_in)
             labels = batch["labels"].to(device)             # (B, S_out)
 
@@ -94,22 +96,20 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
             # decoder_input_ids에 -100 (패딩)을 처리하기 위해 임시로 pad_id로 바꾸기
             decoder_input_ids = torch.where(
                 decoder_input_ids == -100,
-                torch.full_like(decoder_input_ids, model.trg_pad_id),
+                torch.full_like(decoder_input_ids, model.trg_pad_idx),
                 decoder_input_ids,
             )
 
             # 패딩 마스크 만들기
-            trg_pad_mask = (decoder_input_ids == model.trg_pad_id)
+            trg_pad_mask = (decoder_input_ids == model.trg_pad_idx)
 
             # clear computational graph
             optimizer.zero_grad()
 
             # forward pass
             logits = model(
-                src_ids=src_ids,
-                trg_ids=decoder_input_ids,
-                src_pad_mask=src_pad_mask,
-                trg_pad_mask=trg_pad_mask,
+                src_seq=src_ids,
+                trg_seq=decoder_input_ids,
             )
 
             # 손실 함수 구하기
