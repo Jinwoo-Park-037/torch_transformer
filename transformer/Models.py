@@ -22,6 +22,7 @@ def get_subsequent_mask(seq):
     '''
     # [2, 3] means the sequence has 2 batches, with 3 tokens in each sequence
     sz_b, len_s = seq.size()
+    print(sz_b, len_s)
 
     # torch.triu() returns the upper triangular matrix (상삼각 행렬)
 
@@ -105,7 +106,7 @@ class Encoder(nn.Module):
         d_inner: FFN 내부 은닉층의 차원
         pad_idx: 패딩 토큰의 Vocabulary에서의 인덱스 (e.g. 0)
         dropout: dropout 비율
-        n_position: Positional Encoding에서 표현할 최대 토큰 위치 개수
+        n_position: Positional Encoding에서 표현할 최대 토큰 위치 개수()
         scale_emb: 임베딩 벡터에 스케일링을 적용할지 결정하는 값
     '''
     def __init__(
@@ -351,7 +352,7 @@ class Transformer(nn.Module):
             self.encoder.src_word_emb.weight = self.decoder.trg_word_emb.weight
 
 
-    def forward(self, src_seq, trg_seq):
+    def forward(self, src_seq, trg_seq, return_attns=False):
         '''
             src_seq: (batch_size, src_len)
             trg_seq: (batch_size, trg_len)

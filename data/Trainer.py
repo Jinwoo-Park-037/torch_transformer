@@ -50,7 +50,7 @@ def encode_batch_ids(texts: list[str], tokenizer, max_length: int):
     return [enc.ids[:max_length] for enc in encodings]
 
 
-def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, lr, device):
+def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, lr, device, return_attns=False):
     model = model.to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
     criterion = nn.CrossEntropyLoss(ignore_index = -100)
@@ -110,6 +110,7 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
             logits = model(
                 src_seq=src_ids,
                 trg_seq=decoder_input_ids,
+                return_attns=return_attns
             )
 
             # 손실 함수 구하기

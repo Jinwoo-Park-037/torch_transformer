@@ -43,22 +43,23 @@ class ScaledDotProductAttention(nn.Module):
                 mask: boolean indicating which values to mask (replace with fill value)
                 fill: value to replace with
             """
+            print("attn:", attn.shape, "mask:", mask.shape)
             attn = attn.masked_fill(mask == 0, -1e9)
 
         # 확률값 구하기
         attn = self.dropout(F.softmax(attn, dim=-1))    # softmax over the last dimension
 
-        # 확률값으로 값 가져오기 -> (batch_size, attention_heads, seq_len, d_v)
+        # 확률값으로 문맥 (V) 반영하기 -> (batch_size, attention_heads, seq_len, d_v)
         output = torch.matmul(attn, v)
 
-        # 어텐션 헤드 합치기 
         # (batch_size, attention_heads, seq_len, d_k) -> (batch_size, seq_len, attention_heads, d_k)
         output = torch.transpose(output, 1, 2)
 
+        # 어텐션 헤드 합치기 
         # (batch_size, seq_len, attention_heads, d_k) -> (batch_size, seq_len, d_model)
         output = output.contiguous().view(output.size(0), output.size(1), -1)
         '''
             output: (batch_size, seq_len, d_model)
-            attn: (batch_size, attention_heads, seq_len, seq_len)
+            attn: (batch_size, attention_heads, seq_len, seq_len) -> attention weights
         '''
         return output, attn
