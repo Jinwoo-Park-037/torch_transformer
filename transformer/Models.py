@@ -371,12 +371,15 @@ class Transformer(nn.Module):
         try: 
             if (return_attns): 
                 enc_output, *_ = self.encoder(src_seq, src_mask, return_attns = return_attns)
+                print("decoder1")
                 dec_output, *_ = self.decoder(trg_seq, trg_mask, enc_output, src_mask, return_attns = return_attns)
             else:
                 enc_output = self.encoder(src_seq, src_mask, return_attns = return_attns)
+                print("decoder2")
                 dec_output = self.decoder(trg_seq, trg_mask, enc_output, src_mask, return_attns = return_attns)
-        except:
+        except Exception:
             enc_output = self.encoder(src_seq, src_mask)
+            print("decoder3")
             dec_output = self.decoder(trg_seq, trg_mask, enc_output, src_mask)
 
         # 선형 투영, 로짓 얻기
@@ -388,6 +391,9 @@ class Transformer(nn.Module):
 
         # (batch_num, seq_len, vocabulary_size) -> (total_words, vocabulary_size)
         # total_words는 출력 쪽의 총 토큰 개수를 의미함
+
+        print('epoch completed')
+
         return seq_logit.view(-1, seq_logit.size(2))
 
 
