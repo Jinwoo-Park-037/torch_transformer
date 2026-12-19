@@ -43,7 +43,6 @@ class ScaledDotProductAttention(nn.Module):
                 mask: boolean indicating which values to mask (replace with fill value)
                 fill: value to replace with
             """
-            print("attn:", attn.shape, "mask:", mask.shape)
             attn = attn.masked_fill(mask == 0, -1e9)
 
         # 확률값 구하기

@@ -64,11 +64,7 @@ class MultiHeadAttention(nn.Module):
             the pre-attention output shape (batch_size, seq_len, num_heads, token_size)
         '''
         q, k, v = q.transpose(1, 2), k.transpose(1,2), v.transpose(1,2)
-
-        # (batch, len, len) -> (batch, 1, len, len)
-        if mask is not None:
-            mask = mask.unsqueeze(1)       # the size 1 dimension can be broadcasted into num_heads, thus the same mask being applied to all attention heads
-
+        
         # calculate attention scores as shape (sz_b, seq_len, n_head * d_v)
         q, attn = self.attention(q, k, v, mask = mask)
 

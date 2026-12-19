@@ -1,20 +1,18 @@
 import torch
 import torch.nn as nn
-import numpy as np
-import transformer
 
 from transformer.Layers import EncoderLayer, DecoderLayer
 
 '''
     이 코드는 토큰 배열값이 패딩인지 아닌지의 여부를 나타내는 배열을 생성함
     pad_idx = padding 토큰의 값 (예: 0)
-    seq = 토큰 sequence
+    seq = 토큰 sequence (b, s)
 
     output example:
     [True, False, True, True, ...]
 '''
 def get_pad_mask(seq, pad_idx):
-    return (seq != pad_idx).unsqueeze(-1)
+    return (seq != pad_idx).unsqueeze(1).unsqueeze(2)
 
 def get_subsequent_mask(seq):
     '''
@@ -22,7 +20,6 @@ def get_subsequent_mask(seq):
     '''
     # [2, 3] means the sequence has 2 batches, with 3 tokens in each sequence
     sz_b, len_s = seq.size()
-    print(sz_b, len_s)
 
     # torch.triu() returns the upper triangular matrix (상삼각 행렬)
 
@@ -368,6 +365,7 @@ class Transformer(nn.Module):
 
         # 인코더와 디코더
         # 임시 코드
+        '''
         try: 
             if (return_attns): 
                 enc_output, *_ = self.encoder(src_seq, src_mask, return_attns = return_attns)
@@ -378,9 +376,9 @@ class Transformer(nn.Module):
                 print("decoder2")
                 dec_output = self.decoder(trg_seq, trg_mask, enc_output, src_mask, return_attns = return_attns)
         except Exception:
-            enc_output = self.encoder(src_seq, src_mask)
-            print("decoder3")
-            dec_output = self.decoder(trg_seq, trg_mask, enc_output, src_mask)
+        '''
+        enc_output = self.encoder(src_seq, src_mask)
+        dec_output = self.decoder(trg_seq, trg_mask, enc_output, src_mask)
 
         # 선형 투영, 로짓 얻기
         seq_logit = self.trg_word_prj(dec_output)
