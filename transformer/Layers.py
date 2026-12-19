@@ -55,6 +55,7 @@ class DecoderLayer(nn.Module):
             self, dec_input, enc_output, slf_attn_mask=None, dec_enc_attn_mask=None
     ):
         # Self attention layer with decoder output only, self attention layer with decoder & encoder output, positional FFN
+        # Extracts information from both encoder's representation and previous decoder predictions (previously generated text)
         '''
             What should I create/look for (Query) -> trying to create/look for values for next decoder output
             What do I have (Key) -> provided from previous decoder output
@@ -64,16 +65,15 @@ class DecoderLayer(nn.Module):
             dec_input, dec_input, dec_input, mask=slf_attn_mask
         )
         '''
-            What should I create/look for (Query) -> decoder output
+            What should I create/look for (Query) -> output of first attention layer (decoder output)
             What options do I have (Key) -> encoder output
             What information does that option provide (Value) -> encoder output
         '''
-        
         dec_output, dec_enc_attn = self.enc_attn(
             dec_output, enc_output, enc_output, mask=dec_enc_attn_mask
         )
 
-        # Positional encoding
+        # Positional feed forward
         dec_output = self.pos_ffn(dec_output)
         
         

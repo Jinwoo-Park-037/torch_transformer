@@ -352,15 +352,19 @@ class Transformer(nn.Module):
             self.encoder.src_word_emb.weight = self.decoder.trg_word_emb.weight
 
 
-    def forward(self, src_seq, trg_seq, return_attns=False):
+    def forward(self, src_seq, trg_seq, return_attns=False, train=True):
         '''
             src_seq: (batch_size, src_len)
             trg_seq: (batch_size, trg_len)
+            train: 훈련 때는 subsequent_mask가 필요 없으므로 적용 X
         '''
-        
+
         src_mask = get_pad_mask(src_seq, self.src_pad_idx)
-        # 중복되는 마스크 사용, 다음 출력값 막아버리기
-        trg_mask = get_pad_mask(trg_seq, self.trg_pad_idx) & get_subsequent_mask(trg_seq)
+        # 중복되는 마스크 사용, 다음 출력값 막아버리기 (훈련 모드가 아닐때만)
+        if train:
+            trg_mask = get_pad_mask(trg_seq, self.trg_pad_idx) 
+        else:
+            trg_mask = get_pad_mask(trg_seq, self.trg_pad_idx) & get_subsequent_mask(trg_seq)
 
         # 인코더와 디코더
         # 임시 코드
