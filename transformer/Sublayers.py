@@ -55,8 +55,8 @@ class MultiHeadAttention(nn.Module):
 
         # Pass through pre-attention projection to create key, query, value
         q = self.w_qs(q).view(sz_b, len_q, n_head, d_k)
-        k = self.w_qs(k).view(sz_b, len_k, n_head, d_k)
-        v = self.w_qs(v).view(sz_b, len_v, n_head, d_v)
+        k = self.w_ks(k).view(sz_b, len_k, n_head, d_k)
+        v = self.w_vs(v).view(sz_b, len_v, n_head, d_v)
 
         # Transpose to adjust shape for attention dot product
         '''
@@ -69,7 +69,7 @@ class MultiHeadAttention(nn.Module):
         if mask is not None:
             mask = mask.unsqueeze(1)       # the size 1 dimension can be broadcasted into num_heads, thus the same mask being applied to all attention heads
 
-        # calculate attention scores
+        # calculate attention scores as shape (sz_b, seq_len, n_head * d_v)
         q, attn = self.attention(q, k, v, mask = mask)
 
         # fully connected layer -> dropout layer

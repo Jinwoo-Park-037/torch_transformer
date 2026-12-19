@@ -52,14 +52,14 @@ class ScaledDotProductAttention(nn.Module):
         # 확률값으로 문맥 (V) 반영하기 -> (batch_size, attention_heads, seq_len, d_v)
         output = torch.matmul(attn, v)
 
-        # (batch_size, attention_heads, seq_len, d_k) -> (batch_size, seq_len, attention_heads, d_k)
+        # (batch_size, attention_heads, seq_len, d_v) -> (batch_size, seq_len, attention_heads, d_v)
         output = torch.transpose(output, 1, 2)
 
         # 어텐션 헤드 합치기 
-        # (batch_size, seq_len, attention_heads, d_k) -> (batch_size, seq_len, d_model)
+        # (batch_size, seq_len, attention_heads, d_v) -> (batch_size, seq_len, attention_heads * d_v)
         output = output.contiguous().view(output.size(0), output.size(1), -1)
         '''
-            output: (batch_size, seq_len, d_model)
+            output: (batch_size, seq_len, attention_heads * d_v)
             attn: (batch_size, attention_heads, seq_len, seq_len) -> attention weights
         '''
         return output, attn
