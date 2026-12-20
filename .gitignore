@@ -12,3 +12,4 @@ venv/
 *.log
 checkpoints/
 data/raw/
+*.arrow
