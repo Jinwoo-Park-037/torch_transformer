@@ -4,6 +4,8 @@ from torch.utils.data import DataLoader, Dataset
 from torch.nn.utils.rnn import pad_sequence
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, processors
 from tokenizers.models import BPE
+import datasets
+import os
 
 
 # Will finish this later
@@ -46,20 +48,28 @@ def encode_batch_ids(texts: list[str], tokenizer, max_length: int):
     return [enc.ids[:max_length] for enc in encodings]
 
 
-def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, lr, device, return_attns=False):
+def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, lr, device, return_attns=False, path = './'):
     model = model.to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
     criterion = nn.CrossEntropyLoss(ignore_index = model.trg_pad_idx)
 
     # 데이터셋 토크나이징하기
-    # TODO: 저장하고 불러오는 코드 만들기
-    tokenized_ds = train_ds.map(
-        lambda batch : {
-            'dialogue' : encode_batch_ids(batch['dialogue'], tokenizer, max_length = 512),
-            'summary' : encode_batch_ids(batch['summary'], tokenizer, max_length = 512)
-        },
-        batched=True
-    )
+    dataset_path = os.path.join(path, 'tokenized_dataset')
+
+    if os.path.exists(dataset_path):
+        # 토큰화된 데이터셋 불러오기
+        tokenized_ds = datasets.load_from_disk(dataset_path)
+    else:
+        tokenized_ds = train_ds.map(
+            lambda batch : {
+                'dialogue' : encode_batch_ids(batch['dialogue'], tokenizer, max_length = 512),
+                'summary' : encode_batch_ids(batch['summary'], tokenizer, max_length = 512)
+            },
+            batched=True
+        )
+
+        # 토큰화된 데이터셋 저장하기
+        tokenized_ds.save_to_disk(dataset_path)
 
     
     # DataLoader 만들기
@@ -76,6 +86,7 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
         # training mode
         model.train()
         total_loss = 0.0
+        count = 0
 
         # 배치별로 훈련하기
         for batch in train_loader:
@@ -114,9 +125,15 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
 
             total_loss += loss.item()
 
+            count += 1
+            if ((count) % 10 == 0):
+                print(f'{count} sequences completed')
+
         avg_loss = total_loss / max(len(train_loader), 1)
         print(f"Epoch {epoch}/{epochs} | Train Loss: {avg_loss:.4f}")
 
+        # TODO: 모델 저장 코드 만들기
+        
     return model
 
 # TODO: 이것도 다음에 만들어보기 (나중에 Trainer 객체로 바꿀 예정)

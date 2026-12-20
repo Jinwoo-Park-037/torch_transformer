@@ -390,8 +390,6 @@ class Transformer(nn.Module):
         # (batch_num, seq_len, vocabulary_size) -> (total_words, vocabulary_size)
         # total_words는 출력 쪽의 총 토큰 개수를 의미함
 
-        print('epoch completed')
-
         return seq_logit.view(-1, seq_logit.size(2))
 
 
