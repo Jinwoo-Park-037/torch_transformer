@@ -141,8 +141,8 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
                 os.makedirs(model_path, exist_ok=True)
 
             # 모델 저장하기
-            torch.save(model.state_dict(), os.path.join(path, 'saved_models/model_weights.pt'))
-            
+            torch.save(model.state_dict(), os.path.join(path, 'saved_models/transformer_weights_v1.pt'))
+
         except Exception:
             print(Exception)
 
