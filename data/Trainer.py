@@ -132,7 +132,20 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
         avg_loss = total_loss / max(len(train_loader), 1)
         print(f"Epoch {epoch}/{epochs} | Train Loss: {avg_loss:.4f}")
 
-        # TODO: 모델 저장 코드 만들기
+        # Save model
+        try:
+            model_path = os.path.join(path, 'saved_models')
+
+            # 폴더 없으면 만들기
+            if not os.path.exists(model_path):
+                os.makedirs(model_path, exist_ok=True)
+
+            # 모델 저장하기
+            torch.save(model.state_dict(), os.path.join(path, 'saved_models/model_weights.pt'))
+            
+        except Exception:
+            print(Exception)
+
         
     return model
 
