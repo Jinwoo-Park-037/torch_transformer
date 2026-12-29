@@ -54,7 +54,7 @@ class PositionalEncoding(nn.Module):
         # .register_buffer(tensor_name, tensor) creates an object attribute, but with state_dict enabled (Not trained though)
         # can be accessed as model.pos_table or self.pos_table
         '''
-            By being included as the state_dict, we can save the positional encoding as well
+            By having it included as the state_dict, we can save the positional encoding as well
             within the transformer .pth file without training it
         '''
         self.register_buffer('pos_table', self._get_sinusoid_encoding_table(n_position, d_hid))
@@ -65,7 +65,8 @@ class PositionalEncoding(nn.Module):
         # Sinusoidal positional encoding 수식
         def get_position_angle_vec(position):
             return [
-                position / (10000 ** (2 * (hid_j // 2) / d_hid))
+                position / (10000 ** (2 * (hid_j /ls -la ~/.ssh/vessl_key
+/ 2) / d_hid))
                 for hid_j in range(d_hid)
             ]
 

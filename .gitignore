@@ -13,3 +13,4 @@ venv/
 checkpoints/
 data/raw/
 *.arrow
+.ssh/
