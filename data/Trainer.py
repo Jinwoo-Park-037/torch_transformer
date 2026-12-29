@@ -6,6 +6,7 @@ from tokenizers import Tokenizer, decoders, models, pre_tokenizers, processors
 from tokenizers.models import BPE
 import datasets
 import os
+import logging
 
 
 # Will finish this later
@@ -53,12 +54,15 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
     criterion = nn.CrossEntropyLoss(ignore_index = model.trg_pad_idx)
 
+    logger = logging.getLogger(__name__)
+
     # 데이터셋 토크나이징하기
     dataset_path = os.path.join(path, 'tokenized_dataset')
 
     if os.path.exists(dataset_path):
         # 토큰화된 데이터셋 불러오기
         tokenized_ds = datasets.load_from_disk(dataset_path)
+        logger.info('imported tokenized dataset')
     else:
         tokenized_ds = train_ds.map(
             lambda batch : {
@@ -67,6 +71,7 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
             },
             batched=True
         )
+        logger.info(f'no tokenized dataset, created one in {dataset_path}')
 
         # 토큰화된 데이터셋 저장하기
         tokenized_ds.save_to_disk(dataset_path)
@@ -126,11 +131,11 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
             total_loss += loss.item()
 
             count += 1
-            if ((count) % 10 == 0):
-                print(f'{count} sequences completed')
+            if ((count) % 4000 == 0):
+                logging.info(f'{count} sequences completed')
 
         avg_loss = total_loss / max(len(train_loader), 1)
-        print(f"Epoch {epoch}/{epochs} | Train Loss: {avg_loss:.4f}")
+        logging.info(f"Epoch {epoch}/{epochs} | Train Loss: {avg_loss:.4f}")
 
         # Save model
         try:
@@ -141,7 +146,9 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
                 os.makedirs(model_path, exist_ok=True)
 
             # 모델 저장하기
-            torch.save(model.state_dict(), os.path.join(path, 'saved_models/transformer_weights_v1.pt'))
+            torch.save(model.state_dict(), os.path.join(model_path, 'transformer_weights_v1.pt'))
+
+            logging.info(f'Saved model to {model_path}')
 
         except Exception:
             print(Exception)
