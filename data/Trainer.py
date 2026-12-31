@@ -7,9 +7,9 @@ from tokenizers.models import BPE
 import datasets
 import os
 import logging
+import pandas as pd
 
 
-# Will finish this later
 # 배치 단위로 받은 데이터셋을 학습 텐서로 합치는 함수, make_collate_fn 안에 넣어서
 # 함수를 변수로 받기
 def make_collate_fn(pad_id: int = 0, label_pad_id: int=0):
@@ -156,9 +156,58 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
         
     return model
 
-# TODO: 이것도 다음에 만들어보기 (나중에 Trainer 객체로 바꿀 예정)
-# def evaluate_model():
+
+def evaluate_model(model, test_ds, batch_size, tokenizer, device, path = './'):
+    logger = logging.getLogger(__name__)
+    
+    # 데이터셋 토크나이징하기
+    dataset_path = os.path.join(path, 'tokenized_test_dataset')
+
+    # 모델 결과값 저장, 나중에 .csv 파일로 바꾸기
+    results = {
+        'dialogue': [],
+        'summary': [],
+        'prediction': []
+    }
 
 
+
+    if os.path.exists(dataset_path):
+        # 토큰화된 데이터셋 불러오기
+        tokenized_ds = datasets.load_from_disk(dataset_path)
+        logger.info('imported tokenized dataset for testing')
+    else:
+        tokenized_ds = test_ds.map(
+            lambda batch : {
+                'dialogue' : encode_batch_ids(batch['dialogue'], tokenizer, max_length = 512),
+                'summary' : encode_batch_ids(batch['summary'], tokenizer, max_length = 512)
+            },
+            batched=True
+        )
+        logger.info(f'no tokenized dataset, created one in {dataset_path}')
+
+        # 토큰화된 데이터셋 저장하기
+        tokenized_ds.save_to_disk(dataset_path)
+
+    
+    # DataLoader 만들기
+    test_loader = DataLoader(
+        tokenized_ds,
+        batch_size = batch_size,
+        shuffle=False,
+        collate_fn = make_collate_fn(pad_id=model.src_pad_idx, label_pad_id = model.trg_pad_idx) 
+    )
+
+
+    # autograd 비활성화
+    with torch.no_grad():
+        for batch in test_loader:
+            src_ids = batch['input_ids'].to(device)
+            labels = batch['dialogue'].to(device)
+
+            results['dialogue'].extend(tokenizer.batch_decode(src_ids, skip_special_tokens = True))
+            results['summary'].extend(tokenizer.batch_decode(labels, skip_special_tokens = True))
+
+    return 
 
 
