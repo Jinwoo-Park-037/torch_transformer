@@ -207,6 +207,7 @@ def evaluate_model(model, test_ds, batch_size, tokenizer, device, path = './'):
 
             results['dialogue'].extend(tokenizer.batch_decode(src_ids, skip_special_tokens = True))
             results['summary'].extend(tokenizer.batch_decode(labels, skip_special_tokens = True))
+        
 
     return 
 
