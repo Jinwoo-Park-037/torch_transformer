@@ -103,7 +103,6 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
             decoder_input_ids = labels[:, :-1].clone()
             targets = labels[:, 1:].contiguous()
 
-
             # clear computational graph
             optimizer.zero_grad()
 
@@ -115,7 +114,7 @@ def train_transformer(model, train_ds: Dataset, batch_size, tokenizer, epochs, l
                 train = True
             )
 
-            # 손실 함수 구하기
+            # 손실 함수 구하기, logits을 (N, C) 형태로, targets를 N 형태로 합쳐서 계산
             loss = criterion(
                 logits.reshape(-1, logits.size(-1)),
                 targets.reshape(-1),

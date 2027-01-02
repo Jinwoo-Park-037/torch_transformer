@@ -357,11 +357,8 @@ class Transformer(nn.Module):
         '''
 
         src_mask = get_pad_mask(src_seq, self.src_pad_idx)
-        # 중복되는 마스크 사용, 다음 출력값 막아버리기 (훈련 모드가 아닐때만)
-        if train:
-            trg_mask = get_pad_mask(trg_seq, self.trg_pad_idx) 
-        else:
-            trg_mask = get_pad_mask(trg_seq, self.trg_pad_idx) & get_subsequent_mask(trg_seq)
+        # 중복되는 마스크 사용, 다음 출력값 막아버리기
+        trg_mask = get_pad_mask(trg_seq, self.trg_pad_idx) & get_subsequent_mask(trg_seq)
 
         # 인코더와 디코더
         # 임시 코드
@@ -387,10 +384,20 @@ class Transformer(nn.Module):
         if self.scale_prj:
             seq_logit *= self.d_model ** -0.5
 
-        # (batch_num, seq_len, vocabulary_size) -> (total_words, vocabulary_size)
-        # total_words는 출력 쪽의 총 토큰 개수를 의미함
+        # (batch_num, seq_len, vocabulary_size)
+        return seq_logit
 
-        return seq_logit.view(-1, seq_logit.size(2))
+
+    def generate(self, idx, max_new_tokens):
+        '''
+            Function that generates next token based on current list of tokens
+        '''
+
+        with torch.no_grad():
+            # (batch_num, seq_len, vocabulary_size)
+            logits = self(idx)
+
+
 
 
 
