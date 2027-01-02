@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from transformer.Layers import EncoderLayer, DecoderLayer
 
@@ -388,16 +389,27 @@ class Transformer(nn.Module):
         return seq_logit
 
 
-    def generate(self, idx, max_new_tokens):
+    def generate(self, src, idx, max_new_tokens):
         '''
             Function that generates next token based on current list of tokens
+            -> idx = current tensor list of output tokens
+            -> max_new_tokens = maximum length of created sequence
         '''
+        for _ in range(max_new_tokens):
+            with torch.no_grad():
+                # (batch_num, seq_len, vocabulary_size)
+                logits = self(src, idx)
 
-        with torch.no_grad():
-            # (batch_num, seq_len, vocabulary_size)
-            logits = self(idx)
+                probs = F.softmax(logits)
 
+                # selects one word based on probabilities (B, 1)
+                idx_next = torch.multinomial(probs, num_samples=1)
 
+                # (B, T+1)
+                idx = torch.cat((idx, idx_next), dim=1)
+        
+        # TODO: test generate() function
+        return idx
 
 
 
